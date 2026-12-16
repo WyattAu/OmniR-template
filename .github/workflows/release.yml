@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      attestations: write
+      id-token: write
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,6 +40,11 @@ jobs:
         run: |
           mkdir -p release
           Rscript -e 'for (p in sort(list.dirs("packages", recursive = FALSE))) { message("building ", basename(p)); writeLines(pkgbuild::build(p, dest_path = "release", vignettes = FALSE)) }'
+
+      - name: Attest tarball provenance (OMNI-CORE 11h/11j)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # estate canonical pin
+        with:
+          subject-path: 'release/*.tar.gz'
 
       - name: Create GitHub release with tarballs
         env:
